@@ -22,3 +22,10 @@ On sheet **"GMS BT prover"** are the samples used in our local validation. Many 
 
 Results have been saved here:
 `/seqstore/webfolders/wgs/barncancer/hg38/`
+
+There is also a directory on VGR network drive "G:" which contains some documents about the project, here:
+`SU.Omr4.Labmed.KGG.Gemensam/Genomic Medicine Sweden/GMS Barncancer & Akut leukemi`
+
+
+
+
