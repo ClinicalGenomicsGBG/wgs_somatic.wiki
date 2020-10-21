@@ -83,6 +83,17 @@ In the evaluation workflow I then filtered truthset based on what is actually in
 
 So for each artificial tumor sample I did this and then filtered the truthset to be used in the downstream evaluation against the --given calls based on the representation of the variants in the data.
 
+From Snakemake rule: validation_workflow.smk
+
+`{params.bcftools} filter -i 'FORMAT/AD[0:1] > 2' {input} > {wildcards.workingdir}/{wildcards.stype}/tnscope_given/truthset.filtered.ADabove2.vcf`
+
+This removes all variants in the truthset represented by less than 3 reads.
+
+`{params.bcftools} filter -i '(FORMAT/AD[0:1]*100)/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) >= {params.low_thresh} & (FORMAT/AD[0:1]*100)/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) <= {params.high_thresh}' {wildcards.workingdir}/{wildcards.stype}/tnscope_given/truthset.filtered.ADabove2.vcf > {wildcards.workingdir}/{wildcards.stype}/tnscope_given/truthset.filtered.ADabove2.freqthreshold.vcf`
+
+This takes the previously filtered truthset VCF and filters additionally to only keep variants within the designated tumor frequency range, such as 10-20%. Of course variants still exist in the data at variant-allele ranges either above or below this range, and this will result in a lot of false positives then during the evaluation if the calls aren't similarly filtered. Which they are! So...no worries maybe?
+
+However I have some previous experience with some wacky ways that TNscope reports allelic depth in VCF-files, so I'm a bit worried that there might be some inconsistencies in which variants are filtered out. But hopefully since this potentially wacky allelic depth is used in filtration of both the truthset and the calls, then they will be similarly wacked-up and simply result in a smaller truthset than necessary -- which is fine. It's still large enough.
 
 
 
