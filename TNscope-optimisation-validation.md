@@ -45,3 +45,12 @@ Here's the script: [generate_truthset.sh](https://github.com/ClinicalGenomicsGBG
 In the config file for the evaluation of TNscope can the paths for the generated truthsets be found: 
 [validation_config.json](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_scripts/validation_config.json)
 
+##### The evaluation 
+
+A partially overlapping workflow was created for evaluating different TNscope settings against the previously mentioned truthsets.
+
+
+
+
+
+
