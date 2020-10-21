@@ -1,0 +1,52 @@
+
+### Background
+
+Different settings of TNscope have been evaluated throughout the last 2 years or so using different methods, such as bamsurgeon.
+So the main job of testing had already been done by this point, although with different Sentieon versions and a different human reference genome hg19. But most of what was learned should still apply. So this has been mainly further improving on the setting and getting reliable numbers for clinical validation.
+
+Some preliminary results have been documented on sheet "ArtificialTruthset validation" here: [GoogleSheet for WGS barncancer](https://docs.google.com/spreadsheets/d/1ri4_3D6xGyw37pgAP-XSY1WgIdM2_dtv7d9ejjbwMzs/edit?usp=sharing)
+
+### The strategy
+2 reference-samples have been mixed together. NA12878 and NA24385. Where in the higher fraction of "tumor-variants" NA12878 is used as a tumor sample due to having more data available for this sample, whereas in the lower tumor-fractions NA24385 has been used.
+
+The idea is to use the germline truthsets for these well studied samples by GIAB as a tumor truthset by mixing these different germline samples together. And to mix them to various degrees to be able to get different sensitivity and precision stats for different allele-frequencies. When mixing these samples together we create a range of variant-allele frequencies due to the germline variants existing either as homozygotes or heterozygotes in the sample (50% or 100%). These have been mixed to different extents:
+
+1. 5 - 10% (9X tumor + 81X normal = 90X tumor)
+2. 10 - 20% (18X tumor + 72X normal = 90X tumor)
+3. 35 - 70% (63X tumor + 27X normal = 90X tumor)
+4. 45 - 90% (81X tumor + 9X normal = 90X tumor)
+
+But it is primarily the 10 - 20% range that we are interested in because clinicians working with these result-files will do a hard filtration in their tertiary analysis tools at 10%, and it makes sense that higher allele-frequencies should be easier to discover. So focusing on the 10 - 20% range would give an indication of minimum performance of the variant-calling, as it should only improve on higher frequencies.
+ 
+#### What has been done
+
+To create the truthset the official germline-truthsets created by GIAB for hg38 has been used, along with the corresponding conf-bedfile.
+
+NA24385:
+* HG002_GRCh38_1_22_v4.1_draft_benchmark.vcf.gz (vcf truthset)
+* HG002_GRCh38_1_22_v4.1_draft_benchmark.bed (conf bedfile)
+
+NA12878:
+* HG001_GRCh38_GIAB_highconf_CG-IllFB-IllGATKHC-Ion-10X-SOLID_CHROM1-X_v.3.3.2_highconf_PGandRTGphasetransfer.vcf.gz (vcf truthset)
+* HG001_GRCh38_GIAB_highconf_CG-IllFB-IllGATKHC-Ion-10X-SOLID_CHROM1-X_v.3.3.2_highconf_nosomaticdel_noCENorHET7.bed (conf bedfile)
+
+###### Creating Intersecting Bedfile of ConfidenceRegions
+
+First an intersect of the bedfiles were used to only keep overlapping regions. Which will also be used later to restrict the evaluation. This was done using bedtools 2.27.1
+
+`confbed_na12878=HG001_GRCh38_GIAB_highconf_CG-IllFB-IllGATKHC-Ion-10X-SOLID_CHROM1-X_v.3.3.2_highconf_nosomaticdel_noCENorHET7.bed
+confbed_na24385=HG002_GRCh38_1_22_v4.1_draft_benchmark.bed
+outdir=/medstore/Development/WGS_Somatic/artificial_coriell/truthset/hg38/intersecting_bedfile
+
+module load bedtools
+
+bedtools intersect -a $confbed_na12878 -b $confbed_na24385 >> $outdir/na12878_na24385_intersect_confbed.bed`
+
+###### Creating Truthsets of NA24385tumor and NA12878tumor
+
+2 truthsets were created from these by extracting only the unique variants for each truthset with RTGtools eval, by submitting one as calls and one as baseline, and restricting the comparison to the intersect of the confidence bed files, and using the false_negative.vcf or false_positive.vcf as truthset.
+
+
+
+
+
