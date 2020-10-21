@@ -54,8 +54,8 @@ This workflow uses some of the same rules as the routine workflow but with some 
 
 The evaluation is done on all samples described in the [validation_config.json](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_scripts/validation_config.json) based on parsing done by [validation_wrapper.py](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_wrapper.py), which loops through the different ranges under the "hg38" key in the jsonfile and prepares a configfile to be used in the snakemake analysis with paths to the relevant truthset and input data. 
 
-
-
+Here is an example of how the workflow can look for one tumor range testing 4 different TNscope settings at once.
+![example_dag](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_scripts/validation_example.svg)
 
 
 
