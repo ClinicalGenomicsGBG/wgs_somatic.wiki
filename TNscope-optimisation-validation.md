@@ -42,5 +42,6 @@ Here's the script: [generate_intersect_bed.sh](https://github.com/ClinicalGenomi
 
 Here's the script: [generate_truthset.sh](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_scripts/create_truthsets/generate_truthset.sh)
 
-
+In the config file for the evaluation of TNscope can the paths for the generated truthsets be found: 
+[validation_config.json](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_scripts/validation_config.json)
 
