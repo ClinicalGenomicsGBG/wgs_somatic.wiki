@@ -396,4 +396,205 @@ From Mathias:
 > Thank you & have a nice weekend! 
 > //Mathias
 
+From Don:
 
+> Hi Mathias,
+>  
+> Apologies for my delayed response here. I hope that you had a nice weekend!
+>  
+> I am glad that the third replicate shows improving accuracy for TNscope. Unfortunately, I am not very familiar with the test data that you are using for your TNscope analysis, so I do not have any strong expectations for the performance of TNscope, although a sensitivity of 98.8 seems to be quite good.
+>  
+>  
+> For this DNAscope case, the reads are not included in the AD and DP annotations due to the filters that are applied to the reads. The variant calling algorithm is quite complex and uses various thresholds at different stages. For example, DP is calculated directly from the filtered raw read pileup before local assembly and PairHMM. These reads may be later used during local assembly and PariHMM if they pass another set of filters, but they cause the DP annotation to be 0.
+>  
+> In the example you have, we know that some of the reads that were filtered during the DP calculation were used during the later variant calling stages, otherwise the variant would have no support and would not have been called. DNAscope uses this evidence to call a variant at this site with a relatively low QUAL. Similarly, the DNAscope model makes the call as there is some evidence for the variant at this site.
+>  
+> To look into this more, you can run DNAscope with the “--bam_output” option to output a BAM files of the reads after PairHMM realignment. The alignments provided by --bam_output are quite similar to what is seen by the variant caller when it makes its final variant call.
+>  
+> There are probably a low number of PASS variants that are called with a DP of 0, but if these cases are problematic, you might consider supplementing the DNAscope model output with a hard filter on DP to remove very low DP sites.
+>  
+> Best regards,
+> Don
+
+From Mathias:
+
+> Hi! 
+
+> Thanks for the answers :)
+
+> I got another question. When running “dedup” on samples that were prepared using a PCR-free protocol we’re getting a larger percentage of duplicates compared to samples that we’re prepared with a PCR-protocol. 
+> Since we’re sequencing these samples on a NovaSeq there shouldn’t be an issue with optical duplicates either, and so I realize we shouldn’t be running “dedup” on these PCR-free samples at all. But still having done it and seeing these numbers I’m curious as to why it APPEARS like there’s more duplicates in the PCR-free samples in comparison to the PCR-prepared samples (6-8% duplicates in PCR-prepared samples, and 15-20% duplicates in PCR-free samples).
+
+> command:
+> $SENTIEON_INSTALL_DIR/sentieon driver -t $NUMBERTHREADS $BAMLIST --algo LocusCollector --fun score_info $TMPDIR/reports/${SAMPLE}_SCORE_TXT &>> ${MLOG}_$FUNC
+> $SENTIEON_INSTALL_DIR/sentieon driver -t $NUMBERTHREADS $BAMLIST --algo Dedup --rmdup --score_info $TMPDIR/reports/${SAMPLE}_SCORE_TXT --metrics $TMPDIR/reports/${SAMPLE}_DEDUP_METRIC_TXT $TMPDIR/bamfiles/${SAMPLE}_DEDUP_BAM.bam &>> ${MLOG}_$FUNC
+
+> BAMLIST = “-i sorted_bam1.bam -i sorted_bam2.bam -i sorted_bam3.bam” (if 3 sets of fastq-pairs)
+
+> Is this something you’ve seen before? Does it make sense in any way? 
+
+> Thanks again! 
+> //Mathias
+
+From Don:
+
+> Hi Mathias,
+>  
+> I have not seen this before.
+>  
+> The duplicate marking algorithm that is used by our LocusCollector and Dedup tools (which is identical to Picard’s duplicate marking algorithm) is quite simple. It checks if the multiple read pairs have a matching chromosome, position and CIGAR string. If that is the case, the pair with the highest overall base quality is designated as the primary read while other matching read pairs are marked as duplicates.
+>  
+> It might be possible that some fraction of the reads have the same sequence due to a sequencing or library preparation error. For example, we have seen a large number of poly-G reads before in some NovaSeq samples. If that is the case, many of these problematic reads could share an alignment and be marked as duplicates by our tools. To test this idea, you could count the fraction of duplicate reads in bins of some size (say 50kb) across the genome. Problematic reads are likely to be over-represented in some bins.
+>  
+> Thanks,
+> Don
+
+* 2020-03-25 Mailthread (TNscope question, normal reads when overlapping variants)
+
+> Hi Don!
+
+> Mathias here from Clinical Genomics Gothenburg. I’m in the process of evaluating the quality of our TNscope analysis again.
+> This time we’re mixing different coriell-samples with high quality germline truthsets together to different extends to get a more accurate estimation on our ability to detect variants at different allele-fractions in the tumor.
+> To illustrate the setup, these are the artifical tumor-samples created, combined in the TNscope call with a 30x of the normalsample to create the expected range of “tumor variant frequencies” in the middle based on whether the variant was heterozygous or homozygous in NA12878.
+> heterozyg	homozyg	
+> TumorX (NA12878)	lower range	upper range	
+> NormalX (NA12877)
+> 18	0,1	0,2	72
+> 27	0,15	0,3	63
+> 36	0,2	0,4	54
+> 45	0,25	0,5	45
+> 54	0,3	0,6	36
+> 63	0,35	0,7	27
+> 72	0,4	0,8	18
+> 81	0,45	0,9	9
+
+> Anyway, I have noticed that we’re getting quite a few false negatives due to the germline_risk filter being set — but not due to the variant being present in the normal, but due to low coverage in the normal and the resulting uncertainty in whether or not the tumorvariant is a germlinevariant or not. But the normal-coverage recorded in the VCF does not reflect the coverage in the normal-bamfile but the reads seem to be ignored when there is an overlapping but different indel in the normal.
+> For instance, the IGV screenshot below displays such a false negative that was filtered out with germline risk due to a low NLOD-score, and this is the VCF row.
+
+> 1       88785726        .       CTG     C       2.57    germline_risk   ECNT=1;FS=0;HCNT=1;MAX_ED=.;MIN_ED=.;ML_PROB=0.97;NLOD=1.91;NLODF=4.7;PV=0.0045;PV2=0.0248;RPA=17,16;RU=TG;SOR=0.616;STR;TLOD=237.34    GT:AD:AF:AFDP:ALTHC:ALT_F1R2:ALT_F2R1:BaseQRankSumPS:ClippingRankSumPS:DPHC:FOXOG:MQRankSumPS:NBQPS:QSS:REF_F1R2:REF_F2R1:ReadPosEndDistPS:ReadPosRankSumPS     0/1:26,34:0.887:62:34:17:17:-0.088:0:58:.:0:30.264:705,1023:17:6:46.018:0.571   0/0:9,0:0:9:0:0:0:.:.:1:.:.:.:0,0:0:0:.:.
+
+> The original NA12877 contains an indel at the same position as NA12878 contains a deletion. When in this case the mix of 81X NA12878+9X NA12877 is used as a tumor together with a 30x NA12877 normal, all the reads containing the insertion seems to be ignored in the normal, bringing the coverage down to a level which reduces the NLOD to such a degree that the germline_risk filter is set even though there should be sufficient coverage in the normal and 0 reads containing the deletion, to be quite sure that it is a tumor-variant.
+
+> Is this something you’ve seen before? And do you have any recommendations about how to proceed? 
+
+> Kind regards
+> //Mathias
+
+From Don:
+
+> Hi Mathias,
+>  
+> I discussed your case with our engineering team, and your results are somewhat expected. NLOD is calculated by comparing the candidate variant allele to the reference allele across the tumor and normal samples. As you mention, since the normal sample has no reads supporting the reference allele, the variant has a low NLOD.
+>  
+> Thankfully, this will only be an issue at tri-allelic sites where the normal sample is homozygous for a variant allele that is different from the variant in the tumor sample. Sites that meet this criteria are a relatively small fraction of total sites in the Human genome and almost all of these will be at STR sites. As a workaround, you may want to remove the “germline_risk” filter at STR sites where coverage in normal sample (as calculated from the sum of the FORMAT/AD) is less than 50% (or so) of the average coverage across the normal sample.
+>  
+> Best regards,
+> Don
+
+ * 2020-05-27 Mailthread? (TNscope question, trim_soft_clip option not working?)
+
+> Hi Don!
+
+> We recently received some exome-data of a tumor-sample to pair with a normal WGS-sample which I ran through our standard wgs T/N pipeline using TNscope for somatic SNV+InDel calling.
+> There were many, many more variants in this T/N matched sample than usual, 416317 compared to around 4000 usually.
+
+> I dug into the matter and believe to have found the main culprit being an uncommon amount of shorter fragments which have been read-through sequenced, and adapter-sequences or flow-cell-binding DNAfragments being used in the variantcalling. I believed however that this would not occur if you supplied the argument:  —trim_soft_clip to the TNscope algorithm.
+
+> These are my settings: --min_init_normal_lod 0,5 --min_normal_lod 2,0 --min_init_tumor_lod 1,0 --min_tumor_lod 2,8 --trim_soft_clip
+
+> I’ve attached bamfiles of the below region 
+
+
+> Variant example:
+> 1 982884
+> . T
+> C 6.08
+> PASS ECNT=9;FS=0;HCNT=26;MAX_ED=161;MIN_ED=3;ML_PROB=0.52;NLOD=13.96;NLODF=4.51;PV=0.1845;PV2=0.2146;SOR=1.111;TLOD=2.49
+> GT:AD:AF:AFDP:ALTHC:ALT_F1R2:ALT_F2R1:BaseQRankSumPS:ClippingRankSumPS:DPHC:FOXOG:MQRankSumPS:NBQPS:QSS:REF_F1R2:REF_F2R1:ReadPosEndDistPS:ReadPosRankSumPS
+> 0/1:311,11:0.04:277:10:6:5:-4.765:0:319:0.545:0:25.663:9415,235:154:157:24.075:-4.965
+> 0/0:47,0:0:47:0:0:0:.:.:47:.:.:.:1402,0:30:17:35
+
+> Screenshot from IGV:
+
+
+
+
+
+> VCF info from header:
+
+> ##SentieonCommandLine.TNModelApply=<ID=TNModelApply,Version="sentieon-genomics-201911",Date="2020-05-07T00:17:55Z",CommandLine="/apps/bio/software/Sentieon/sentieon-genomics-201911/libexec/driver -t 20 -r /apps/bio/software/Senteion/reference_sets/new/hs37d5.fa --algo TNModelApply -m /apps/bio/repos/wgs_somatic/databases/sentieonfiles/Sentieon_GiAB_201711.model -v tumor/tnscope/ENB002_TNscope_tn.vcf tumor/tnscope/ENB002_TNscope_tn_ML.vcf">
+> ##SentieonCommandLine.TNscope=<ID=TNscope,Version="sentieon-genomics-201911",Date="2020-05-05T13:18:37Z",CommandLine="/apps/bio/software/Sentieon/sentieon-genomics-201911/libexec/driver -t 40 -r /apps/bio/software/Senteion/reference_sets/new/hs37d5.fa -i tumor/realign/ENB002_REALIGNED.bam -q tumor/recal/ENB002_RECAL_DATA.TABLE -i normal/realign/WNB141N_REALIGNED.bam -q normal/recal/WNB141N_RECAL_DATA.TABLE --algo TNscope --tumor_sample ENB002 --normal_sample WNB141N --min_init_normal_lod 0,5 --min_normal_lod 2,0 --min_init_tumor_lod 1,0 --min_tumor_lod 2,8 --trim_soft_clip tumor/tnscope/ENB002_TNscope_tn.vcf">
+> ##reference=file:///apps/bio/software/Senteion/reference_sets/new/hs37d5.fa
+> ##bcftools_filterVersion=1.9+htslib-1.9
+> ##bcftools_filterCommand=filter -s LowQual -e 'QUAL < 1' -m + tumor/tnscope/ENB002_TNscope_tn_ML.vcf; Date=Thu May  7 02:19:11 2020
+> ##bcftools_annotateVersion=1.9+htslib-1.9
+> ##bcftools_annotateCommand=annotate -x FILTER/triallelic_site tumor/tnscope/ENB002_TNscope_tn_ML_lowqual1.vcf; Date=Thu May  7 02:19:30 2020
+> ##bcftools_annotateCommand=annotate -x FILTER/alt_allele_in_normal tumor/tnscope/ENB002_TNscope_tn_ML_triallelic2.vcf; Date=Thu May  7 02:19:49 2020
+> ##bcftools_filterCommand=filter -s uncertainAF -e 'FORMAT/AF[0]<0.045 && FORMAT/AD[0:1]<4' -m + tumor/tnscope/ENB002_TNscope_tn_ML_altalleleinnormal4.vcf; Date=Thu May  7 02:20:08 2020
+> ##bcftools_filterCommand=filter -s likely_artifact -e 'FORMAT/AF[0]<0.1 && FORMAT/AD[1:1]>1' -m + tumor/tnscope/ENB002_TNscope_tn_ML_uncertainaf6.vcf; Date=Thu May  7 02:20:27 2020
+> ##CL=vcffilter --include-bed=/apps/bio/repos/wgs_somatic/databases/mt_chrrenamed_refseq_20190301_ncbiRefSeq_expanded_3000bases.bed --output=tumor/tnscope/ENB002_somatic_refseq3kfilt.vcf --input=tumor/tnscope/ENB002_somatic.vcf
+> ##bcftools_filterCommand=ffilter -i FILTER="PASS" ENB002_somatic_refseq3kfilt_T.vcf
+
+No reply :( Maybe this is somehow due to the assembly again...
+
+* 2020-06-02 Mailthread (HG38 ML models DNAscope and TNcsope)
+
+From Mathias:
+
+> Hi Don!
+
+> Hope you’re well :)
+
+> We’re considering finally switching over to hg38 and since we’re using the ML models for TNscope and DNAscope I’m wondering if these are available for the hg38 reference as well? 
+> TNscope: Sentieon_GiAB_201711.model
+> DNAscope: SentieonDNAscopeModelBeta0.5.model
+
+> Thank you! 
+
+From Don:
+
+> Hi Mathias,
+
+> The models are not dependent on the reference genome, so they should be OK to use with both hg19/b37 and hg38.
+
+> Best regards,
+> Don
+
+* 2020-09-18 Mailthreads (TNscope twi-allelic site, aggregating AD?)
+
+> Hi!
+
+> I know we have a separate mail-thread going regarding the latest sentieon version and the segmentation-error we are receiving. I haven’t had time to get to looking for the logfiles yet but thanks for looking into it!
+
+> A clinician detected something else though when analysing a VCF in variant-interpretation tool called using TNscope, which is what I want to ask about here. 
+
+> Background: We’ve been running DNAscope for the regular chromosomes, and TNscope for the Mitochondrial genome to catch lower frequency variants, which we later merge into one VCF.
+
+> When analysing a mitochondrial variant she observed some discrepancy with the allele-depth reported in the variant-interpretation tool and what the bamfile showed in IGV. The variant was reported to be in a region with a total coverage of about 9k reads whereas the bamfile only showed about 5k reads in total.
+
+> When she brought this to my attention I checked the VCF and saw that there were 2 reported alleles at the same position, and as expected they had the triallelic_site filter. What was strange to me was that the second variant had an AD even greater than the variant of interest, of about 5k reads, when in the bamfile it appears to exist on only about 30 reads. It seems to me that the AD from the first allele is somehow added to the second. In the variant interpretation software this is then summed up for a total coverage of 9k, and both variants are given a frequency of about 50%.
+
+> I have attached all MT-calls as well as the specific region in the bamfile in the mail.
+> The settings to TNscope are as follows:
+> --filter_t_alt_frac 0.01 --min_tumor_allele_frac 0,01 --min_init_normal_lod 2,0 --normal_contamination_frac 0,1 --min_normal_lod 2,0 --min_init_tumor_lod 2,0 --min_tumor_lod 2,5
+
+
+> As always, thanks for your help!
+> Have a nice weekend!
+
+> //Mathias
+
+From Don:
+
+> Hi Mathias,
+>  
+> I hope that you had a nice weekend!
+>  
+> Thank you for sending us the logfile and alignments here, with these data we are able to get a clear picture of what is happening at this locus.
+>  
+> For each alternate allele, TNscope calculates the read support for the alternate allele vs. the reference allele. This is done for each alternate allele independently, so reads with good matching to the ‘G’ allele are also considered in the comparison of the ‘T’ allele vs. the reference genome. Due to the upstream SNV, nearly all of the reads at this site match the alternate allele better than the reference allele for both of the alternate alleles, even though few reads directly support the ‘T’ allele, causing the ‘T’ allele to have a high ‘AD’ value.
+>  
+> We are aware of this issue and know that this behavior might be unintuitive. We have plans to improve TNscope’s behavior at these sites in the future.
+>  
+> Best regards,
+> Don
