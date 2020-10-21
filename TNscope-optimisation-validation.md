@@ -57,5 +57,36 @@ The evaluation is done on all samples described in the [validation_config.json](
 Here is an example of how the workflow can look for one tumor range testing 4 different TNscope settings at once.
 ![example_dag](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_scripts/validation_example.svg)
 
+Darn many mappings stretching it out. Better download it and have a look.
+
+##### The evaluation isn't straight forward though...
+There have been a couple of main issues with the evaluation.
+
+**Secondary is that Coriell celllines have somatic variants to low frequencies.**
+Where:
+The samples we are using as truthsets have acquired mutations in the lab when they were grown at around 0-10% frequency which creates problems when trying to measure precision in variantcalling in these mixed samples, especially at high degrees of mixing. (45- 90%)
+
+But since we're mostly interested in the 10-20% range this is probably not as much of an issue. 
+
+**The primary issue which has complicated the evaluation is the with the method itself:**
+
+The fastqfiles are mixed by downsampling the samples randomly.
+
+This means that many variants can be present in the truthset of the tumor sample which are not represented in the data to a significant enough extent to be called. The 10 - 20 % truthset is generated for instance by randomly extracting 18 Reads per genomic position and on average this should extract 9 reads of one allele and 9 reads of another, but by chance it may extract less of one and more of another, sometimes an allele might not be represented at all! But it's still in the truthset, which when doing the evaluation will be unfairly registered as a false negative. 
+
+As an additional disclaimer, it of course also means that the variants will not necessarily be exiting within the described frequency interval -- though they will be more likely to exist at that range in the higher tumor-fraction samples.
+
+We need to account for this in some way...
+
+In the evaluation workflow I then filtered truthset based on what is actually included within the data that was going to be used in the variantcalling. I did this by using TNscope with the "--given" option which forces TNscope to call a variant which is described in the given VCF-file. 
+![From_Sentieon_Manual](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_scripts/sentieon_manual_tnscope_given.png)
+
+So for each artificial tumor sample I did this and then filtered the truthset to be used in the downstream evaluation against the --given calls based on the representation of the variants in the data.
+
+
+
+
+
+
 
 
