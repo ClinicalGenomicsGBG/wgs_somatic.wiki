@@ -48,6 +48,11 @@ In the config file for the evaluation of TNscope can the paths for the generated
 ##### The evaluation 
 
 A partially overlapping workflow was created for evaluating different TNscope settings against the previously mentioned truthsets.
+[tnscope_eval.snakefile](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/tnscope_eval.snakefile)
+
+This workflow uses some of the same rules as the routine workflow but with some extra rules. Which can be found in validation_scripts/
+
+The evaluation is done on all samples described in the [validation_config.json](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_scripts/validation_config.json) based on parsing done by [validation_wrapper.py](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_wrapper.py), which loops through the different ranges under the "hg38" key in the jsonfile and prepares a configfile to be used in the snakemake analysis with paths to the relevant truthset and input data. 
 
 
 
