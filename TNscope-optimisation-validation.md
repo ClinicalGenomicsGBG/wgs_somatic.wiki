@@ -34,19 +34,13 @@ NA12878:
 
 First an intersect of the bedfiles were used to only keep overlapping regions. Which will also be used later to restrict the evaluation. This was done using bedtools 2.27.1
 
-`confbed_na12878=HG001_GRCh38_GIAB_highconf_CG-IllFB-IllGATKHC-Ion-10X-SOLID_CHROM1-X_v.3.3.2_highconf_nosomaticdel_noCENorHET7.bed
-confbed_na24385=HG002_GRCh38_1_22_v4.1_draft_benchmark.bed
-outdir=/medstore/Development/WGS_Somatic/artificial_coriell/truthset/hg38/intersecting_bedfile
-
-module load bedtools
-
-bedtools intersect -a $confbed_na12878 -b $confbed_na24385 >> $outdir/na12878_na24385_intersect_confbed.bed`
+Here's the script: [generate_intersect_bed.sh](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_scripts/create_truthsets/generate_intersect_bed.sh)
 
 ##### Creating Truthsets of NA24385tumor and NA12878tumor
 
 2 truthsets were created from these by extracting only the unique variants for each truthset with RTGtools eval, by submitting one as calls and one as baseline, and restricting the comparison to the intersect of the confidence bed files, and using the false_negative.vcf or false_positive.vcf as truthset.
 
-
+Here's the script: [generate_truthset.sh](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/validation_scripts/create_truthsets/generate_truthset.sh)
 
 
 
