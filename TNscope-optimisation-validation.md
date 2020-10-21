@@ -74,7 +74,7 @@ The fastqfiles are mixed by downsampling the samples randomly.
 
 This means that many variants can be present in the truthset of the tumor sample which are not represented in the data to a significant enough extent to be called. The 10 - 20 % truthset is generated for instance by randomly extracting 18 Reads per genomic position and on average this should extract 9 reads of one allele and 9 reads of another, but by chance it may extract less of one and more of another, sometimes an allele might not be represented at all! But it's still in the truthset, which when doing the evaluation will be unfairly registered as a false negative. 
 
-As an additional disclaimer, it of course also means that the variants will not necessarily be exiting within the described frequency interval -- though they will be more likely to exist at that range in the higher tumor-fraction samples.
+As an additional disclaimer, it of course also means that the variants will not necessarily be existing within the described frequency interval -- though they will be more likely to exist at that range in the higher tumor-fraction samples.
 
 We need to account for this in some way...
 
@@ -94,6 +94,31 @@ This removes all variants in the truthset represented by less than 3 reads.
 This takes the previously filtered truthset VCF and filters additionally to only keep variants within the designated tumor frequency range, such as 10-20%. Of course variants still exist in the data at variant-allele ranges either above or below this range, and this will result in a lot of false positives then during the evaluation if the calls aren't similarly filtered. Which they are! So...no worries maybe?
 
 However I have some previous experience with some wacky ways that TNscope reports allelic depth in VCF-files, so I'm a bit worried that there might be some inconsistencies in which variants are filtered out. But hopefully since this potentially wacky allelic depth is used in filtration of both the truthset and the calls, then they will be similarly wacked-up and simply result in a smaller truthset than necessary -- which is fine. It's still large enough.
+
+Results from this on the combined truthset of SNVs & Indels for the 10-20% range is:
+
+True-pos-baseline       570096
+
+True-pos-call           570096
+
+False-pos               10426
+
+False-neg               3630
+
+Precision               0,982
+
+Sensitivity             0,9937
+
+
+All the result-files from RTG-tools, such as VCFs containing false positives or false negatives can be found here:
+/medstore/Development/WGS_Somatic/evaltnscope_hg38/10_20/tumor/rtgeval
+
+And other resultfiles from the evaluation as well. They should be somewhat pedagogically organised. Bamfiles and VCFs were also shared to IGV (/seqstore/webfolders/igv/data/mathias.johansson/) However, the links are broken now due to needing to move the entire evaluation directory from seqstore to medstore due to storage-limit-issues. But you can restore them, ezpz.
+
+Especially worrisome is the precision. 98.2% might not be good enough...I recommend restoring the bamfile-links and the FP.vcfs (False positives) and looking at the data to see if there's something wrong with the evaluation or with the calling, and seeing if some additional filters can be added in the VCF-filter step. 
+
+The variant-calling setting I decided to continue with was setting 20 due to the higher precision. 
+
 
 
 
