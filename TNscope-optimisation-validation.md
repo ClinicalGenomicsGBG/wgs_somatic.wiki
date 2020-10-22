@@ -1,4 +1,17 @@
 
+### Results 
+
+Here are the results for all ranges of tumorfrequencies:
+/medstore/Development/WGS_Somatic/evaltnscope_hg38/ (however these results have the error in the filter "likely_artifact" as mentioned in the tnscope filtration page of the wiki)
+
+I corrected this filter and investigated the effects on range 10_20, here are the results: 
+/seqstore/webfolders/wgs/admin/barncancer/evaltnscope_hg38/10_20
+
+I also tried increasing the requirement of QUAL from 1 to 20 here:
+/seqstore/webfolders/wgs/admin/barncancer/evaltnscope_hg38/qual20
+
+Everything is summarised in the google sheet: [here](https://docs.google.com/spreadsheets/d/1ri4_3D6xGyw37pgAP-XSY1WgIdM2_dtv7d9ejjbwMzs/edit?usp=sharing)
+
 ### Background
 
 Different settings of TNscope have been evaluated throughout the last 2 years or so using different methods, such as bamsurgeon.
