@@ -37,5 +37,9 @@ Inside are 2 sub-repos: (which arent really subrepos I guess, but they are their
 * annotate_manta_canvas
 
 
-NOTE:
+# NOTE:
 
+* 2 other repositories are used in this pipeline (annotate_manta_canvas and b_allele_igv_plot) which can probably be included in the pipeline in a better way
+* singularity images need to be created from recipes
+* dependencies exist in /apps/bio/dependencies
+* some tools are outside the repository structure, such as bcftools
