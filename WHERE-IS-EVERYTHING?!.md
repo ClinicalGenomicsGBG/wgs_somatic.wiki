@@ -17,6 +17,8 @@ In general most files are here:
 
 
 #### External repos (could be sub-repos)
+
 Needs to be in workflows/scripts for it to work:
-b_allele_igv_plot (clone this [repo](https://github.com/ClinicalGenomicsGBG/b_allele_igv_plot))
-annotate_manta_canvas (clone this [repo](https://github.com/ClinicalGenomicsGBG/annotate_manta_canvas))
+
+* b_allele_igv_plot (clone this [repo](https://github.com/ClinicalGenomicsGBG/b_allele_igv_plot))
+* annotate_manta_canvas (clone this [repo](https://github.com/ClinicalGenomicsGBG/annotate_manta_canvas))
