@@ -6,6 +6,7 @@ Here are the results for all ranges of tumorfrequencies:
 
 I corrected this filter and investigated the effects on range 10_20, here are the results: 
 /seqstore/webfolders/wgs/admin/barncancer/evaltnscope_hg38/10_20
+NOTE: the effect of this filter is so minor I think one can argue for NOOOOT needing to rerun it!!! This would be a waste of time I think.
 
 I also tried increasing the requirement of QUAL from 1 to 20 here:
 /seqstore/webfolders/wgs/admin/barncancer/evaltnscope_hg38/qual20
