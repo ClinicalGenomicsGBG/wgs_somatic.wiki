@@ -18,8 +18,23 @@ In this directory recipes of singularities have been collected. In my home repo 
 
 Singularity images and recipes exists for canvas and sentieon.
 
-#### 
+#### validation_scripts
 
+In this directory are configs and rules and workflows specific for testing out various TNscope settings on different ranges of mixed coriell-samples, using RTG-tools to calculate sensitivity and precision values.
+
+#### workflows
+
+##### rules 
+
+snakemake rules 
+
+##### scripts
+
+scripts used by snakemake rules
+
+Inside are 2 sub-repos: (which arent really subrepos I guess, but they are their own repositories, they are just not "connected" to this repo so you need to pull them down manually)
+* b_allele_igv_plot
+* annotate_manta_canvas
 
 
 NOTE:
