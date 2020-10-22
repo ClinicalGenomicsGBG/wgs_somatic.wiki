@@ -1,3 +1,6 @@
+I recommend looking in the [configfile](https://github.com/ClinicalGenomicsGBG/wgs_somatic/blob/master/configs/config_hg38.json) to see where everything is. But I have tried to summarise everything below.
+
+Note that the paths described in the singularity section of the configfile are paths within the singularity images after binding an external dir to the singularity image. Basically this path "/apps/bio/dependencies/wgs_somatic/hg38"
 
 Everything that is not included in this repository is here:
 
@@ -13,7 +16,7 @@ Everything that is not included in this repository is here:
 
 #### Files (references and such)
 In general most files are here:
-/apps/bio/dependencies/wgs_somatic/hg38/refseq/
+/apps/bio/dependencies/wgs_somatic/hg38
 
 
 #### External repos (could be sub-repos)
