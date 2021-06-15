@@ -53,10 +53,16 @@ Adjusted the MLrejected filter, so that it is set to all variants in the VCF wit
 
 7. f"{params.bcftools} filter -s MLrejected -e 'INFO/ML_PROB<0.37' -m + {wildcards.workingdir}/{params.outputdir}/{vcfname}_lowad8.vcf", f"> {wildcards.workingdir}/{params.outputdir}/{vcfname}_mladjusted9.vcf ;",
 
+Added filters to remove variants with a high SOR or evidence of orientation bias (8 + 9)
+
+8. f"{params.bcftools} filter -s 'orientation_bias' -e 'FMT/FOXOG[0] == 1' -m + {wildcards.workingdir}/{params.outputdir}/{vcfname}_mladjusted9.vcf", f"> {wildcards.workingdir}/{params.outputdir}/{vcfname}_foxogadj.vcf ;",
+
+9. f"{params.bcftools} filter -s 'strand_bias' -e 'SOR > 3' -m + {wildcards.workingdir}/{params.outputdir}/{vcfname}_foxogadj.vcf", f"> {wildcards.workingdir}/{params.outputdir}/{vcfname}_strandbiasadj.vcf ;",
+
 Keep only variants with PASS in filter for downstream analysis
 
-8. f"{params.bcftools} filter -i 'FILTER=\"PASS\"' {wildcards.workingdir}/{params.outputdir}/{vcfname}_mladjusted9.vcf > {output.somatic_n} ;"
+10. f"{params.bcftools} filter -i 'FILTER=\"PASS\"' {wildcards.workingdir}/{params.outputdir}/{vcfname}_strandbiasadj.vcf > {output.somatic_n} ;"
 
 Removed the normal column in the VCF file, which is required I think, for uploading to IVA...or something else.
 
-9. f"{params.bcftools} view -s {tumorname} {output.somatic_n} > {output.somatic}"]
+11. f"{params.bcftools} view -s {tumorname} {output.somatic_n} > {output.somatic}"]
