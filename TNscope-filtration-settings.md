@@ -53,7 +53,7 @@ Adjusted the MLrejected filter, so that it is set to all variants in the VCF wit
 
 7. f"{params.bcftools} filter -s MLrejected -e 'INFO/ML_PROB<0.37' -m + {wildcards.workingdir}/{params.outputdir}/{vcfname}_lowad8.vcf", f"> {wildcards.workingdir}/{params.outputdir}/{vcfname}_mladjusted9.vcf ;",
 
-Added filters to remove variants with a high SOR or evidence of orientation bias (8 + 9)
+Added filters to remove variants with a high SOR or evidence of orientation bias (8 + 9). These filters were added 2021-06-11. See [how-to](https://clinicalgenomics.atlassian.net/wiki/spaces/GMSBT/pages/388726789/How+to+filter+artefacts+manually) for more information. 
 
 8. f"{params.bcftools} filter -s 'orientation_bias' -e 'FMT/FOXOG[0] == 1' -m + {wildcards.workingdir}/{params.outputdir}/{vcfname}_mladjusted9.vcf", f"> {wildcards.workingdir}/{params.outputdir}/{vcfname}_foxogadj.vcf ;",
 
